@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.2 动物的繁殖 - 刷题</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: linear-gradient(135deg, #e8f4fd 0%, #fef9e7 50%, #e8f4fd 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+    .container { background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); max-width: 800px; width: 100%; overflow: hidden; }
+    .header { background: linear-gradient(135deg, #2e86c1, #1abc9c); color: white; padding: 30px; text-align: center; position: relative; }
+    .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #f39c12, #e74c3c, #9b59b6, #f39c12); background-size: 200% 100%; animation: techLine 3s linear infinite; }
+    @keyframes techLine { 0% { background-position: 0% 0; } 100% { background-position: 200% 0; } }
+    .topic { font-size: 24px; font-weight: 700; margin-bottom: 10px; }
+    .school { font-size: 16px; opacity: 0.9; }
+    .page { padding: 40px; display: none; }
+    .page.active { display: block; }
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: block; font-size: 16px; font-weight: 600; color: #2c3e50; margin-bottom: 8px; }
+    .input-group input { width: 100%; padding: 12px 16px; border: 2px solid #dcdcdc; border-radius: 10px; font-size: 16px; }
+    .input-group input:focus { outline: none; border-color: #2e86c1; }
+    .btn { background: linear-gradient(135deg, #2e86c1, #1abc9c); color: white; border: none; padding: 14px 40px; font-size: 18px; font-weight: 700; border-radius: 10px; cursor: pointer; display: block; margin: 30px auto 0; }
+    .btn:hover { box-shadow: 0 6px 20px rgba(46,134,193,0.4); }
+    .btn-small { background: #3498db; color: white; border: none; padding: 8px 16px; font-size: 14px; border-radius: 8px; cursor: pointer; display: inline-block; margin: 0; }
+    .btn-small:hover { background: #2980b9; }
+    .progress { font-size: 14px; color: #7f8c8d; text-align: center; margin-bottom: 20px; }
+    .question { margin-bottom: 30px; }
+    .question-text { font-size: 17px; font-weight: 600; color: #2c3e50; margin-bottom: 15px; line-height: 1.6; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option { background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 10px; padding: 12px 16px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background 0.2s, border-color 0.2s; }
+    .option:hover { background: #e3f2fd; border-color: #2e86c1; }
+    .option.selected { background: #e3f2fd; border-color: #2e86c1; }
+    .option.locked { opacity: 0.6; pointer-events: none; }
+    .option.correct-fb { background: #d4edda; border-color: #28a745; opacity: 1; }
+    .option.wrong-fb { background: #f8d7da; border-color: #dc3545; opacity: 1; }
+    .option-label { width: 30px; height: 30px; border-radius: 50%; background: #dee2e6; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #495057; flex-shrink: 0; }
+    .option.selected .option-label { background: #2e86c1; color: white; }
+    .option.correct-fb .option-label { background: #28a745; color: white; }
+    .option.wrong-fb .option-label { background: #dc3545; color: white; }
+    .option-text { flex: 1; }
+    .fill-input { width: 100%; padding: 12px 16px; border: 2px solid #dcdcdc; border-radius: 10px; font-size: 16px; transition: border-color 0.2s; }
+    .fill-input:focus { outline: none; border-color: #2e86c1; }
+    .fill-hint { font-size: 13px; color: #95a5a6; margin-bottom: 5px; }
+    .feedback { margin-top: 15px; padding: 12px 16px; border-radius: 10px; font-size: 15px; display: none; }
+    .feedback.correct { background: #d4edda; color: #155724; border: 2px solid #28a745; display: block; }
+    .feedback.wrong { background: #f8d7da; color: #721c24; border: 2px solid #dc3545; display: block; }
+    .explanation-btn { background: #f39c12; color: white; border: none; padding: 8px 16px; font-size: 14px; border-radius: 8px; cursor: pointer; margin-top: 10px; display: none; }
+    .explanation-btn:hover { background: #e67e22; }
+    .explanation { margin-top: 10px; padding: 12px; background: #fff3cd; border-radius: 8px; font-size: 14px; color: #856404; display: none; }
+    .fill-submit-btn { background: #1abc9c; color: white; border: none; padding: 8px 18px; font-size: 14px; border-radius: 8px; cursor: pointer; margin-top: 8px; }
+    .fill-submit-btn:hover { background: #16a085; }
+    .result-page { text-align: center; }
+    .result-emoji { font-size: 80px; margin-bottom: 20px; }
+    .result-topic { font-size: 18px; font-weight: 700; color: #1a5276; text-align: center; margin-bottom: 5px; }
+    .result-name { font-size: 36px; font-weight: 800; color: #2e86c1; margin-bottom: 10px; }
+    .result-score { font-size: 48px; font-weight: 800; color: #2e86c1; margin: 20px 0; }
+    .result-eval { font-size: 20px; color: #2c3e50; margin-bottom: 20px; font-weight: 600; }
+    .grade-tag { display: inline-block; padding: 4px 14px; border-radius: 10px; font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .grade-a { background: #eafaf1; color: #27ae60; }
+    .grade-b { background: #fef9e7; color: #f39c12; }
+    .grade-c { background: #fdedec; color: #e74c3c; }
+    .wrong-questions { margin-top: 30px; text-align: left; }
+    .wrong-questions h3 { font-size: 18px; color: #2c3e50; margin-bottom: 15px; }
+    .wrong-question { background: #f8f9fa; border-radius: 10px; padding: 15px; margin-bottom: 15px; }
+    .wrong-question-text { font-size: 15px; color: #2c3e50; margin-bottom: 10px; }
+    .wrong-answer { font-size: 14px; color: #e74c3c; }
+    .correct-answer { font-size: 14px; color: #27ae60; }
+    .explanation-text { font-size: 14px; color: #7f8c8d; margin-top: 8px; }
+    .screenshot-tip { background: #e3f2fd; border-radius: 10px; padding: 15px; margin: 20px 0; font-size: 15px; color: #2e86c1; }
+    .attempt-count { font-size: 14px; color: #7f8c8d; margin-bottom: 10px; }
+    .mode-switch { text-align: center; margin-bottom: 20px; }
+    .page-navigation { display: flex; justify-content: space-between; margin-top: 20px; }
+    .page-navigation button { background: #95a5a6; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 8px; cursor: pointer; }
+    .page-navigation button:hover { background: #7f8c8d; }
+    .page-navigation button:disabled { background: #bdc3c7; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="topic">2.2 动物的繁殖</div>
+      <div class="school">包含基础·巩固·提高 三个层次</div>
+    </div>
+    <div class="page active" id="home-page">
+      <div class="input-group"><label>班级</label><input type="text" id="class-input" placeholder="请输入班级"></div>
+      <div class="input-group"><label>姓名</label><input type="text" id="name-input" placeholder="请输入姓名"></div>
+      <p style="text-align:center;color:#95a5a6;font-size:13px;margin-bottom:5px;">共 25 道题</p>
+      <button class="btn" onclick="startQuiz()">开始答题</button>
+    </div>
+    <div class="page" id="quiz-page">
+      <div class="mode-switch"><button class="btn-small" onclick="switchMode()">切换到<span id="mode-text">单页</span>模式</button></div>
+      <div class="progress" id="progress"></div>
+      <div id="questions-container"></div>
+      <div class="page-navigation" id="page-navigation">
+        <button onclick="prevQuestion()" id="prev-btn" disabled>上一题</button>
+        <button onclick="nextQuestion()" id="next-btn">下一题</button>
+      </div>
+      <button class="btn" onclick="submitQuiz()" style="margin-top:20px;">提交答案</button>
+    </div>
+    <div class="page" id="result-page">
+      <div class="result-page">
+        <div class="result-topic" id="result-topic"></div>
+        <div class="result-emoji" id="result-emoji">🎉</div>
+        <div class="result-name" id="result-name"></div>
+        <div class="result-score" id="result-score"></div>
+        <div class="grade-tag" id="grade-tag" style="margin-bottom:5px;"></div>
+        <div class="attempt-count" id="attempt-count"></div>
+        <div class="result-eval" id="result-eval"></div>
+        <div class="screenshot-tip">📸 请把此页截图发送在班级管家上面</div>
+        <div class="wrong-questions" id="wrong-questions"></div>
+        <button class="btn" id="retry-btn" onclick="retryWrong()">重练错题</button>
+      </div>
+    </div>
+  </div>
+  <script>
+
+    var allQuestions = [{"type": "choice", "q": "下列动物中，繁殖方式属于胎生的是（ ）。", "options": ["豪猪", "金鱼", "鸭嘴兽"], "answer": 0, "explanation": "豪猪是哺乳动物，繁殖方式为胎生。金鱼是鱼类（卵生），鸭嘴兽虽是哺乳动物但卵生。"}, {"type": "choice", "q": "下列关于胎生动物的说法，正确的是（ ）。", "options": ["产卵繁殖后代", "幼体在母体体内发育", "胚胎发育不需要营养", "常见的有青蛙、鲫鱼"], "answer": 1, "explanation": "胎生动物幼体在母体内发育，通过母体直接供给营养。青蛙和鲫鱼都是卵生动物。"}, {"type": "choice", "q": "妈妈买了一只兔子，发现兔子是胎生的，而且用母乳喂养小兔子。兔子属于（ ）。", "options": ["鸟类", "爬行类", "哺乳动物"], "answer": 2, "explanation": "哺乳动物的特征是胎生且用乳汁哺育幼崽。兔子的特征完全符合哺乳动物。"}, {"type": "choice", "q": "在孵化小鸡的过程中，下列操作合理的是（ ）。", "options": ["为观察小鸡孵化过程一直用手电筒照射种蛋", "给种蛋提供适宜的温度和湿度并保持通风换气", "坚持每天翻蛋"], "answer": 1, "explanation": "种蛋孵化需要适宜的温度、湿度和通风。一直照射会干扰胚胎发育；翻蛋应按固定时间间隔而非常规化。"}, {"type": "choice", "q": "小明通过观察图片发现恐龙蛋是一窝一窝的，恐龙蛋里面有恐龙胚胎，小恐龙出壳与小鸡出壳很像，由此他判断恐龙是（ ）。", "options": ["卵胎生的", "胎生的", "卵生的"], "answer": 2, "explanation": "恐龙通过产卵繁殖，胚胎在卵内发育后破壳而出，符合卵生特征。"}, {"type": "fill", "q": "胎生是指动物的幼体在______内发育成熟后出生，出生后通常由母体分泌______喂养。", "answer": ["母体", "乳汁"], "placeholder": "用逗号分隔两个答案", "explanation": "胎生动物的幼体在母体内发育成熟后出生，母体分泌乳汁喂养后代。"}, {"type": "fill", "q": "动物的繁殖方式主要有______和______两种，鸡属于______动物，猪属于______动物。", "answer": ["卵生", "胎生", "卵生", "胎生"], "parallelGroups": [[0, 1]], "placeholder": "用逗号分隔四个答案", "explanation": "动物的繁殖方式主要有卵生和胎生两种。鸡产卵属于卵生，猪直接生下幼崽属于胎生。"}, {"type": "choice", "q": "“黄梅时节家家雨，青草池塘处处蛙”，描述的是青蛙的繁殖行为中的（ ）行为。", "options": ["求偶", "交配", "筑巢"], "answer": 0, "explanation": "诗句描写黄梅时节青蛙鸣叫频繁，雄性青蛙通过鸣叫吸引雌性，属于繁殖行为中的求偶行为。"}, {"type": "truefalse", "q": "“猫妈妈生小猫”和“鸟妈妈孵小鸟”都是动物的繁殖行为。", "answer": true, "explanation": "猫是胎生动物，生小猫属于生产行为；鸟是卵生动物，孵卵属于孵化行为。两者均属于繁殖行为。"}, {"type": "choice", "q": "“黄梅时节家家雨，青草池塘处处蛙。”与青蛙繁殖方式相同的是（ ）。", "options": ["蝙蝠", "鲸鱼", "孔雀"], "answer": 2, "explanation": "青蛙通过产卵繁殖（卵生）。蝙蝠和鲸鱼都是哺乳动物（胎生）。孔雀是鸟类（卵生）。"}, {"type": "choice", "q": "“几处早莺争暖树，谁家新燕啄春泥”。这句诗形象地描述了燕子的（ ）行为。", "options": ["求偶", "筑巢", "产卵", "育雏"], "answer": 1, "explanation": "诗句描述了燕子在衔取泥土建造巢穴，属于繁殖行为中的筑巢行为。"}, {"type": "choice", "q": "动物中有直接出生胎儿的胎生动物，也有通过产卵的方式进行繁殖的卵生动物。以下动物繁殖方式相同的是（ ）。", "options": ["壁虎、鳄鱼", "蛇、刺猬", "企鹅、北极熊"], "answer": 0, "explanation": "壁虎和鳄鱼都是爬行动物（卵生）。蛇卵生而刺猬胎生；企鹅卵生而北极熊胎生。"}, {"type": "choice", "q": "小思坐摩天轮的时候发现一棵树上有一个鸟巢，里面有几只刚孵化不久的小鸟，下列与鸟类繁殖方式不一样的是（ ）。", "options": ["大熊猫", "鸡", "菜粉蝶"], "answer": 0, "explanation": "鸟类卵生。大熊猫是哺乳动物（胎生）。鸡（卵生）和菜粉蝶（昆虫卵生）与鸟类相同。"}, {"type": "choice", "q": "生物都是通过繁殖来延续后代的，下列动物中属于卵生动物的是（ ）。", "options": ["蝙蝠", "鸡", "老鼠"], "answer": 1, "explanation": "鸡属于鸟类（卵生）。蝙蝠和老鼠是哺乳动物（胎生）。"}, {"type": "fill", "q": "观察小猫出生的过程，究究知道了小猫是_______动物。", "answer": ["胎生"], "placeholder": "填答案", "explanation": "小猫是哺乳动物，采用胎生的繁殖方式。"}, {"type": "fill", "q": "金鱼是用_______繁殖后代的，属于_______动物。", "answer": ["卵", "卵生"], "placeholder": "用逗号分隔两个答案", "explanation": "金鱼是鱼类，通过产卵繁殖后代，属于卵生动物。"}, {"type": "truefalse", "q": "蜻蜓、乌龟、猫都是产卵繁殖后代的。", "answer": false, "explanation": "蜻蜓（昆虫）和乌龟（爬行动物）产卵繁殖，但猫是哺乳动物，通过胎生直接生下幼崽。"}, {"type": "truefalse", "q": "所有动物都可以按繁殖方式分为卵生和胎生。", "answer": false, "explanation": "并非所有动物都严格属于这两类。如鸭嘴兽虽是哺乳动物却卵生，某些鲨鱼采取卵胎生方式。"}, {"type": "choice", "q": "胎生动物的主要特征是（ ）。", "options": ["卵生", "胎儿在母体内发育", "体外孵化"], "answer": 1, "explanation": "胎生动物的特征是胎儿在母体内发育成熟后直接产出。"}, {"type": "choice", "q": "下列哪种动物的繁殖方式属于胎生？（ ）", "options": ["青蛙", "鲸鱼", "蚕", "鸡"], "answer": 1, "explanation": "鲸鱼是哺乳动物（胎生）。青蛙、蚕（昆虫）、鸡（鸟类）均为卵生。"}, {"type": "choice", "q": "下列动物的行为属于繁殖的是（ ）。", "options": ["狗吃骨头", "蜻蜓点水", "青蛙冬眠", "大雁南飞"], "answer": 1, "explanation": "蜻蜓点水是雌蜻蜓在水中产卵，属于繁殖行为。"}, {"type": "fill", "q": "像小鸡这样，胚胎在_______中发育的生殖方式叫做卵生。", "answer": ["卵"], "placeholder": "填答案", "explanation": "卵生动物的胚胎在卵中发育，通过产卵的方式繁殖后代。"}, {"type": "fill", "q": "动物繁殖后代的方式通常有_________和________两种。多数哺乳动物是通过_________方式繁殖后代的，如狗、兔等。", "answer": ["胎生", "卵生", "胎生"], "parallelGroups": [[0, 1]], "placeholder": "用逗号分隔三个答案", "explanation": "动物繁殖方式有胎生和卵生两种。多数哺乳动物（如狗、兔）通过胎生方式繁殖。"}, {"type": "truefalse", "q": "鸭子和狗的繁殖方式是相同的。", "answer": false, "explanation": "鸭子是鸟类（卵生），产蛋孵化；狗是哺乳动物（胎生），直接生下幼崽。繁殖方式不同。"}, {"type": "truefalse", "q": "蚕、蛇、鳄鱼、蚂蚁都是通过产卵繁殖后代的。", "answer": true, "explanation": "蚕（昆虫）、蛇（爬行动物）、鳄鱼（爬行动物）、蚂蚁（昆虫）都是通过产卵繁殖后代的卵生动物。"}];
+
+    var currentQuestions = [];
+    var userAnswers = [];
+    var locked = [];
+    var retryAll = false;
+    var currentMode = 'paged';
+    var currentPage = 0;
+
+    function shuffleArray(arr) {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+      }
+      return arr;
+    }
+
+    function startQuiz() {
+      var className = document.getElementById('class-input').value.trim();
+      var name = document.getElementById('name-input').value.trim();
+      if (!className || !name) { alert('请输入班级和姓名！'); return; }
+      currentQuestions = allQuestions.slice(0);
+      var cq = [], tfq = [], fq = [];
+      for (var i = 0; i < currentQuestions.length; i++) {
+        if (currentQuestions[i].type === 'choice') cq.push(currentQuestions[i]);
+        else if (currentQuestions[i].type === 'truefalse') tfq.push(currentQuestions[i]);
+        else if (currentQuestions[i].type === 'fill') fq.push(currentQuestions[i]);
+      }
+      cq = shuffleArray(cq); tfq = shuffleArray(tfq); fq = shuffleArray(fq);
+      currentQuestions = cq.concat(tfq).concat(fq);
+      for (var i = 0; i < currentQuestions.length; i++) {
+        if (currentQuestions[i].type === 'choice') {
+          var q = currentQuestions[i];
+          var opts = q.options.slice(0);
+          var correctText = opts[q.answer];
+          opts = shuffleArray(opts);
+          for (var j = 0; j < opts.length; j++) { if (opts[j] === correctText) { q.answer = j; break; } }
+          q.options = opts;
+        }
+      }
+      userAnswers = [];
+      locked = [];
+      for (var i = 0; i < currentQuestions.length; i++) { userAnswers.push(null); locked.push(false); }
+      currentMode = 'paged'; currentPage = 0;
+      document.getElementById('mode-text').innerText = '单页';
+      showPage('quiz-page');
+      renderQuestions();
+    }
+
+    function switchMode() {
+      if (currentMode === 'paged') {
+        currentMode = 'all';
+        document.getElementById('mode-text').innerText = '分页';
+        document.getElementById('page-navigation').style.display = 'none';
+      } else {
+        currentMode = 'paged';
+        currentPage = 0;
+        document.getElementById('mode-text').innerText = '单页';
+        document.getElementById('page-navigation').style.display = 'flex';
+      }
+      renderQuestions();
+    }
+
+    function showPage(pageId) {
+      var pages = document.getElementsByClassName('page');
+      for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+      document.getElementById(pageId).classList.add('active');
+    }
+
+    function renderQuestions() {
+      var container = document.getElementById('questions-container');
+      if (!container) return;
+      container.innerHTML = '';
+      if (!currentQuestions || currentQuestions.length === 0) { updateProgress(); return; }
+      if (currentMode === 'paged') {
+        document.getElementById('page-navigation').style.display = 'flex';
+        if (currentPage < currentQuestions.length && currentQuestions[currentPage]) {
+          container.appendChild(createQuestionElement(currentPage, currentQuestions[currentPage]));
+        }
+        updateNavigationButtons();
+      } else {
+        document.getElementById('page-navigation').style.display = 'none';
+        for (var i = 0; i < currentQuestions.length; i++) {
+          if (currentQuestions[i]) {
+            try {
+              var el = createQuestionElement(i, currentQuestions[i]);
+              if (el) container.appendChild(el);
+            } catch(e) {}
+          }
+        }
+      }
+      updateProgress();
+    }
+
+    function createQuestionElement(idx, q) {
+      if (!q) { var ed = document.createElement('div'); ed.innerHTML = '<div class="question-text">题目错误</div>'; return ed; }
+      var d = document.createElement('div'); d.className = 'question';
+      var qtext = (q.q || '无题目内容');
+      var html = '<div class="question-text">' + (idx + 1) + '. ' + qtext + '</div>';
+      if (q.type === 'choice') {
+        html += '<div class="options">';
+        var labels = ['A','B','C','D'];
+        for (var j = 0; j < q.options.length; j++) {
+          var sel = (userAnswers[idx] !== null && userAnswers[idx].answer === j);
+          var lk = (locked[idx] ? ' locked' : '');
+          // Add correct/wrong feedback class
+          var fbClass = '';
+          if (locked[idx] && userAnswers[idx] !== null) {
+            if (userAnswers[idx].answer === q.answer) {
+              fbClass = (sel ? ' correct-fb' : '');
+            } else {
+              fbClass = (sel ? ' wrong-fb' : '');
+            }
+          }
+          var onclick = (locked[idx] ? '' : 'selectOption(' + idx + ',' + j + ', this)');
+          html += '<div class="option' + (sel ? ' selected' : '') + lk + fbClass + '" onclick="' + onclick + '">';
+          html += '<div class="option-label">' + labels[j] + '</div>';
+          html += '<div class="option-text">' + q.options[j] + '</div></div>';
+        }
+        html += '</div>';
+      } else if (q.type === 'truefalse') {
+        var tSel = (userAnswers[idx] !== null && userAnswers[idx].answer === true);
+        var fSel = (userAnswers[idx] !== null && userAnswers[idx].answer === false);
+        var lk = (locked[idx] ? ' locked' : '');
+        var tfb = '', ffb = '';
+        if (locked[idx] && userAnswers[idx] !== null) {
+          var correctAns = q.answer;
+          if (tSel) tfb = (correctAns === true) ? ' correct-fb' : ' wrong-fb';
+          if (fSel) ffb = (correctAns === false) ? ' correct-fb' : ' wrong-fb';
+        }
+        html += '<div class="options">';
+        var tonclick = (locked[idx] ? '' : 'selectTrueFalse(' + idx + ', true, this)');
+        var fonclick = (locked[idx] ? '' : 'selectTrueFalse(' + idx + ', false, this)');
+        html += '<div class="option' + (tSel ? ' selected' : '') + lk + tfb + '" onclick="' + tonclick + '"><div class="option-label">对</div><div class="option-text">对</div></div>';
+        html += '<div class="option' + (fSel ? ' selected' : '') + lk + ffb + '" onclick="' + fonclick + '"><div class="option-label">错</div><div class="option-text">错</div></div>';
+        html += '</div>';
+      } else if (q.type === 'fill') {
+        var val = '';
+        if (userAnswers[idx] !== null && userAnswers[idx].answer !== undefined) {
+          val = String(userAnswers[idx].answer);
+        }
+        var readonly = locked[idx] ? 'readonly' : '';
+        html += '<div class="fill-hint">' + (q.placeholder || '请输入答案') + '</div>';
+        html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">';
+        html += '<input type="text" class="fill-input" id="fill-' + idx + '" placeholder="' + (q.placeholder || '请输入答案') + '" value="' + val.replace(/"/g, '&quot;') + '" ' + readonly + ' onblur="checkFill(' + idx + ')">';
+        if (!locked[idx]) {
+          html += '<button class="fill-submit-btn" onclick="submitFill(' + idx + ')">确认</button>';
+        }
+        html += '</div>';
+      }
+      html += '<div class="feedback" id="feedback-' + idx + '"></div>';
+      html += '<button class="explanation-btn" id="explain-btn-' + idx + '" onclick="showExplanation(' + idx + ')">📖 答案解析</button>';
+      html += '<div class="explanation" id="explanation-' + idx + '"></div>';
+      d.innerHTML = html;
+      if (userAnswers[idx] !== null && userAnswers[idx].isCorrect !== undefined) {
+        showFeedback(idx, userAnswers[idx].isCorrect, q);
+      }
+      return d;
+    }
+
+    function updateNavigationButtons() {
+      document.getElementById('prev-btn').disabled = (currentPage === 0);
+      document.getElementById('next-btn').disabled = (currentPage === currentQuestions.length - 1);
+    }
+
+    function prevQuestion() { if (currentPage > 0) { currentPage--; renderQuestions(); } }
+    function nextQuestion() { if (currentPage < currentQuestions.length - 1) { locked[currentPage] = true; currentPage++; renderQuestions(); } }
+
+    function updateProgress() {
+      var a = 0; for (var i = 0; i < userAnswers.length; i++) { if (userAnswers[i] !== null) a++; }
+      var mt = (currentMode === 'paged') ? '（第 ' + (currentPage + 1) + ' 题）' : '（单页模式）';
+      document.getElementById('progress').innerText = '进度：' + a + '/' + currentQuestions.length + mt;
+    }
+
+    function selectOption(qi, oi, el) {
+      if (locked[qi]) return;
+      var q = currentQuestions[qi];
+      if (!q || !el) return;
+      try {
+        var opts = el.parentElement.getElementsByClassName('option');
+        for (var i = 0; i < opts.length; i++) opts[i].classList.remove('selected');
+        el.classList.add('selected');
+        var correct = (oi === q.answer);
+        userAnswers[qi] = { answer: oi, isCorrect: correct };
+        locked[qi] = true;
+        showFeedback(qi, correct, q);
+        updateProgress();
+      } catch(e) {}
+    }
+
+    function selectTrueFalse(qi, ans, el) {
+      if (locked[qi]) return;
+      var q = currentQuestions[qi];
+      if (!q || !el) return;
+      try {
+        var opts = el.parentElement.getElementsByClassName('option');
+        for (var i = 0; i < opts.length; i++) opts[i].classList.remove('selected');
+        el.classList.add('selected');
+        var correct = (ans === q.answer);
+        userAnswers[qi] = { answer: ans, isCorrect: correct };
+        locked[qi] = true;
+        showFeedback(qi, correct, q);
+        updateProgress();
+      } catch(e) {}
+    }
+
+    // ⭐ 并列空检查函数
+    function checkFillAnswer(q, input) {
+      var correct = q.answer;
+      var raw = String(input || '');
+      var parts = raw.split(/[,，、]/);
+      var userVals = [];
+      for (var p = 0; p < parts.length; p++) {
+        var trimmed = parts[p].trim();
+        if (trimmed !== '') userVals.push(trimmed);
+      }
+      if (userVals.length !== correct.length) return false;
+
+      if (q.parallelGroups) {
+        // 标记所有被并列组覆盖的索引
+        var groupedIdx = [];
+        for (var g = 0; g < q.parallelGroups.length; g++) {
+          var group = q.parallelGroups[g];
+          var correctGroup = [];
+          var userGroup = [];
+          for (var gi = 0; gi < group.length; gi++) {
+            correctGroup.push(correct[group[gi]]);
+            userGroup.push(userVals[group[gi]]);
+          }
+          correctGroup.sort();
+          userGroup.sort();
+          for (var si = 0; si < correctGroup.length; si++) {
+            if (correctGroup[si] !== userGroup[si]) return false;
+          }
+          for (var gj = 0; gj < group.length; gj++) {
+            groupedIdx.push(group[gj]);
+          }
+        }
+        // 非并列空按顺序严格比较
+        for (var k = 0; k < correct.length; k++) {
+          var inGroup = false;
+          for (var ci = 0; ci < groupedIdx.length; ci++) {
+            if (groupedIdx[ci] === k) { inGroup = true; break; }
+          }
+          if (!inGroup && userVals[k] !== correct[k]) return false;
+        }
+        return true;
+      } else {
+        for (var m = 0; m < correct.length; m++) {
+          if (userVals[m] !== correct[m]) return false;
+        }
+        return true;
+      }
+    }
+
+    function checkFill(qi) {
+      if (locked[qi]) return;
+      var q = currentQuestions[qi];
+      if (!q) return;
+      var input = document.getElementById('fill-' + qi);
+      if (!input) return;
+      var val = input.value.trim();
+      if (!val) return;
+      var isCorrect = checkFillAnswer(q, val);
+      userAnswers[qi] = { answer: val, isCorrect: isCorrect };
+      locked[qi] = true;
+      showFeedback(qi, isCorrect, q);
+      updateProgress();
+    }
+
+    function submitFill(qi) {
+      checkFill(qi);
+    }
+
+    function showFeedback(qi, correct, q) {
+      try {
+        var fb = document.getElementById('feedback-' + qi);
+        var eb = document.getElementById('explain-btn-' + qi);
+        if (!fb) return;
+        if (correct) { fb.className = 'feedback correct'; fb.innerText = '正确！'; }
+        else { fb.className = 'feedback wrong'; fb.innerText = '错误！'; if (eb) eb.style.display = 'block'; }
+        fb.style.display = 'block';
+      } catch(e) {}
+    }
+
+    function showExplanation(qi) {
+      var ed = document.getElementById('explanation-' + qi);
+      var q = currentQuestions[qi];
+      if (!ed || !q) return;
+      if (ed.style.display === 'block') { ed.style.display = 'none'; }
+      else { ed.innerText = '解析：' + q.explanation; ed.style.display = 'block'; }
+    }
+
+    function submitQuiz() {
+      var unanswered = [];
+      for (var i = 0; i < userAnswers.length; i++) { if (userAnswers[i] === null) unanswered.push(i + 1); }
+      if (unanswered.length > 0) { alert('还有题目未作答：第 ' + unanswered.join(', ') + ' 题'); return; }
+      var correctCount = 0;
+      for (var i = 0; i < userAnswers.length; i++) { if (userAnswers[i].isCorrect) correctCount++; }
+      showResult(correctCount);
+    }
+
+    function showResult(correctCount) {
+      var total = currentQuestions.length;
+      var pct = Math.round((correctCount / total) * 100);
+      document.getElementById('result-topic').innerText = '2.2 动物的繁殖';
+      var userName = document.getElementById('class-input').value.trim() + ' ' + document.getElementById('name-input').value.trim();
+      document.getElementById('result-name').innerText = userName;
+      document.getElementById('result-score').innerText = correctCount + '/' + total + ' (' + pct + '%)';
+      var sk = 'quiz_attempts_' + document.getElementById('name-input').value.trim() + '_' + document.getElementById('class-input').value.trim();
+      var ac = parseInt(localStorage.getItem(sk) || '0') + 1;
+      localStorage.setItem(sk, ac);
+      document.getElementById('attempt-count').innerText = '刷题次数：第 ' + ac + ' 次';
+      var gt = document.getElementById('grade-tag');
+      gt.className = 'grade-tag';
+      if (pct >= 80 && pct < 100) { gt.classList.add('grade-a'); gt.innerText = 'A'; }
+      else if (pct >= 60 && pct < 80) { gt.classList.add('grade-b'); gt.innerText = 'B'; }
+      else if (pct < 60) { gt.classList.add('grade-c'); gt.innerText = 'C'; }
+      else { gt.innerText = ''; }
+      var evalText = ''; var evalEmoji = '';
+      if (pct === 100) { evalText = '满分！科学小达人！'; evalEmoji = '🏆'; }
+      else if (pct >= 80) { evalText = '太棒了！出色发挥！'; evalEmoji = '🎉'; }
+      else if (pct >= 60) { evalText = '真棒！继续加油！'; evalEmoji = '💪'; }
+      else if (pct >= 40) { evalText = '多复习一下课本哦！'; evalEmoji = '📚'; }
+      else { evalText = '别灰心，再试一次！'; evalEmoji = '🌱'; }
+      document.getElementById('result-emoji').innerText = evalEmoji;
+      document.getElementById('result-eval').innerText = evalText;
+      var wqDiv = document.getElementById('wrong-questions');
+      wqDiv.innerHTML = '';
+      if (correctCount < total) {
+        wqDiv.innerHTML = '<h3>错题列表</h3>';
+        for (var i = 0; i < userAnswers.length; i++) {
+          if (!userAnswers[i].isCorrect) {
+            var q = currentQuestions[i];
+            var wd = document.createElement('div'); wd.className = 'wrong-question';
+            var wHtml = '<div class="wrong-question-text">' + (i + 1) + '. ' + q.q + '</div>';
+            if (q.type === 'choice') { wHtml += '<div class="wrong-answer">你的答案：' + q.options[userAnswers[i].answer] + '</div><div class="correct-answer">正确答案：' + q.options[q.answer] + '</div>'; }
+            else if (q.type === 'truefalse') { wHtml += '<div class="wrong-answer">你的答案：' + (userAnswers[i].answer ? '对' : '错') + '</div><div class="correct-answer">正确答案：' + (q.answer ? '对' : '错') + '</div>'; }
+            else if (q.type === 'fill') { wHtml += '<div class="wrong-answer">你的答案：' + userAnswers[i].answer + '</div><div class="correct-answer">正确答案：' + (Array.isArray(q.answer) ? q.answer.join('，') : q.answer) + '</div>'; }
+            wHtml += '<div class="explanation-text">解析：' + q.explanation + '</div>';
+            wd.innerHTML = wHtml;
+            wqDiv.appendChild(wd);
+          }
+        }
+      }
+      retryAll = (correctCount === total);
+      var rb = document.getElementById('retry-btn');
+      if (ac <= 2) rb.innerText = '重新挑战（全部' + total + '题）';
+      else if (correctCount === total) rb.innerText = '重新挑战（全部' + total + '题）';
+      else rb.innerText = '重练错题';
+      showPage('result-page');
+    }
+
+    function retryWrong() {
+      var sk = 'quiz_attempts_' + document.getElementById('name-input').value.trim() + '_' + document.getElementById('class-input').value.trim();
+      var ac = parseInt(localStorage.getItem(sk) || '0');
+      if (ac <= 2 || retryAll) { startQuiz(); }
+      else {
+        var wrong = [];
+        for (var i = 0; i < userAnswers.length; i++) { if (!userAnswers[i].isCorrect) wrong.push(currentQuestions[i]); }
+        currentQuestions = wrong;
+        userAnswers = []; locked = [];
+        for (var i = 0; i < currentQuestions.length; i++) { userAnswers.push(null); locked.push(false); }
+        currentMode = 'paged'; currentPage = 0;
+        document.getElementById('mode-text').innerText = '单页';
+        showPage('quiz-page');
+        renderQuestions();
+      }
+    }
+
+  </script>
+</body>
+</html>
